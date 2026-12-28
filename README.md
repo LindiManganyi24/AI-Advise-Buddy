@@ -1,8 +1,13 @@
 AI Academic Advising Prototype
+
 Author: Malindi Manganyi
+
 University: Constructor University, Bremen
+
 Programme: MSc Data Science for Society and Business (DSSB)
+
 Module: Artificial Intelligence for Business and Society
+
 Semester: Fall 2026
 
 1. Project overview
