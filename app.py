@@ -3,6 +3,7 @@ import csv
 import time
 from datetime import datetime
 from pathlib import Path
+from PIL import Image
 
 import streamlit as st
 
@@ -15,12 +16,22 @@ from src.answer_generator import AnswerGenerator
 # PAGE CONFIGURATION
 # --------------------------------------------------
 
+PROJECT_DIR = Path(__file__).resolve().parent
+logo_path = PROJECT_DIR / "data" / "logo.jpg"
+logo = None
+
+# Keep the chatbot working even if the logo is missing or unreadable.
+try:
+    with Image.open(logo_path) as image:
+        logo = image.copy()
+except (OSError, ValueError):
+    pass
+
 st.set_page_config(
-    page_title="AI Academic Advisor",
-    page_icon="🎓",
+    page_title="Advise Buddy",
+    page_icon=logo if logo is not None else "🎓",
     layout="wide"
 )
-
 
 # --------------------------------------------------
 # LOAD SEARCH ENGINE AND AI MODEL
@@ -44,14 +55,51 @@ def load_answer_generator():
 # PAGE HEADER
 # --------------------------------------------------
 
-st.title("🎓 AI Academic Advisor")
-
-st.markdown("### Constructor University")
-
-st.write(
-    "Your digital guide to academic programmes, "
-    "module requirements and university support services."
+background_path = (
+    Path(__file__).resolve().parent
+    / "data"
+    / "background.png"
 )
+
+left_col, right_col = st.columns(
+    [1, 1],
+    gap="large",
+    vertical_alignment="center"
+)
+with left_col:
+
+    if logo is not None:
+        st.image(logo, width=250)
+
+    st.title("Advising Buddy")
+
+    st.markdown("### Constructor University")
+
+    st.write(
+        "A digital helper for your academic questions, "
+        "module requirements and university support services."
+    )
+
+with right_col:
+
+    if background_path.exists():
+
+        from PIL import ImageOps
+
+        background = Image.open(background_path)
+
+        background = ImageOps.fit(
+            background,
+            (1200, 675)
+        )
+
+        st.image(
+            background,
+            width="stretch"
+        )
+
+    else:
+        st.warning("Background picture not found.")
 
 st.divider()
 
@@ -134,7 +182,7 @@ if st.sidebar.button("Refresh knowledge base"):
 st.sidebar.divider()
 
 st.sidebar.caption(
-    "AI Academic Advising Prototype"
+    "AI Data Science & Engineering Advising Prototype"
 )
 
 st.sidebar.caption(
@@ -154,7 +202,7 @@ LOG_FILE = (
 
 
 def log_interaction(row):
-    """Save evaluation questions and responses locally."""
+    """Save evaluation data."""
 
     LOG_FILE.parent.mkdir(
         parents=True,
@@ -297,7 +345,7 @@ else:
 
 st.divider()
 
-st.subheader("Ask your question")
+st.subheader("How can I help you?")
 
 question = st.text_area(
     "What would you like to know?",
@@ -319,7 +367,7 @@ st.caption(
 # --------------------------------------------------
 
 if st.button(
-    "Ask AI Advisor",
+    "Ask Me",
     type="primary"
 ):
 
@@ -337,7 +385,7 @@ if st.button(
     else:
 
         with st.spinner(
-            "Searching university information "
+            "Searching university system "
             "and preparing your answer..."
         ):
 
@@ -420,7 +468,7 @@ if st.button(
                 if reply["decision"] == "REFER":
 
                     st.markdown(
-                        "### Human advisor assistance"
+                        "### Human Advisor Needed"
                     )
 
                     st.write(
