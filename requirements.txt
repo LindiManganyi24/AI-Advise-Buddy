@@ -7,3 +7,5 @@ numpy
 python-dotenv
 beautifulsoup4
 requests
+google-genai
+Pillow
